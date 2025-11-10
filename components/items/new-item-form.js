@@ -24,7 +24,7 @@ const addCategory = async (name) => {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || "Errooooor!");
+    throw new Error(data.message || "Failed to add category");
   }
 
   return data;
@@ -42,7 +42,7 @@ const addNewItem = async ({ name, note, image_url, category_id }) => {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || "Errooooor!");
+    throw new Error(data.message || "Failed to add item");
   }
 
   return data;
@@ -61,7 +61,7 @@ const NewItemForm = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Errooooor!");
+        throw new Error(data.message || "Failed to fetch categories");
       }
 
       return data;
@@ -72,12 +72,11 @@ const NewItemForm = () => {
         dispatch(setCategories(data.categories));
       })
       .catch(err => {
-        console.info('err', err);
+        console.error('Failed to fetch categories:', err);
       });
   }, [fetchCategories]);
 
   const handleAddCategory = async (newCategory) => {
-    console.info('newCategory', newCategory);
     dispatch(showLoading());
     try {
       const result = await addCategory(newCategory);
@@ -146,7 +145,7 @@ const NewItemForm = () => {
               ));
             })
             .catch(err => {
-              console.info('err', err);
+              console.error('Failed to add item:', err);
               setSubmitting(false);
               dispatch(hideMessage());
               dispatch(showMessage(

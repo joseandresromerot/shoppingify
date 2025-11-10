@@ -1,6 +1,7 @@
 import conn from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { uuid } from 'uuidv4';
+import { handleApiError, validateMethod } from "@/lib/api-utils";
 
 async function handler(req, res) {
   if (req.method !== "POST") {
@@ -16,6 +17,7 @@ async function handler(req, res) {
       success: false,
       message: "Invalid input"
     });
+    return;
   }
 
   try {
@@ -37,9 +39,8 @@ async function handler(req, res) {
     );
 
     res.status(201).json({ success: true, message: "User created successfully! Please log in" });
-  } catch ( error ) {
-    console.log( error );
-    res.status(500).json({ success: false, message: error.toString() });
+  } catch (error) {
+    handleApiError(error, res, "Failed to create user");
   }
 }
 

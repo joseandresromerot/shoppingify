@@ -22,7 +22,7 @@ async function handler(req, res) {
     return;
   }
 
-  if (activeShoppingList.items.length == 0) {
+  if (activeShoppingList.items.length === 0) {
     res.status(422).json({
       success: false,
       message: "Add items for the shopping list"
@@ -76,11 +76,12 @@ async function handler(req, res) {
 
     const result = await conn.query(
       "SELECT * FROM shopping_list sl " +
-      "WHERE sl.state = 'active' AND sl.created_by = '" + token.user.id + "' " +
-      "ORDER BY sl.created_on DESC LIMIT 1"
+      "WHERE sl.state = 'active' AND sl.created_by = $1 " +
+      "ORDER BY sl.created_on DESC LIMIT 1",
+      [token.user.id]
     );
 
-    if (result.rowCount == 0) {
+    if (result.rowCount === 0) {
       res.status(500).json({ success: false, message: "Shopping list couldn't be created" });
       return;
     }
@@ -94,7 +95,8 @@ async function handler(req, res) {
       "FROM shopping_list_item sli " +
       "INNER JOIN item i ON sli.item_id = i.id " +
       "INNER JOIN category c ON i.category_id = c.id " +
-      "WHERE sli.shopping_list_id = '" + activeShoppingList.id + "' "
+      "WHERE sli.shopping_list_id = $1",
+      [activeShoppingList.id]
     );
 
     activeShoppingList.items = itemsResult.rows;

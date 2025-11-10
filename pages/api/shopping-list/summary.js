@@ -24,12 +24,12 @@ async function handler(req, res) {
 
     const monthlySummary = [];
 
-    for (var i = minMonth; i <= maxMonth; i++) {
+    for (let i = minMonth; i <= maxMonth; i++) {
       const query = "SELECT COALESCE(SUM(sli.amount), 0) AS items " +
         "FROM shopping_list_item sli " +
         "INNER JOIN shopping_list sl ON sli.shopping_list_id = sl.id " +
-        "WHERE DATE_PART('Month', sl.finished_on) = " + i;
-      const result = await conn.query(query);
+        "WHERE DATE_PART('Month', sl.finished_on) = $1";
+      const result = await conn.query(query, [i]);
       const year = (new Date()).getFullYear();
       const month = ("" + i).padStart(2, "0");
       const parsedDate = parse(`${year}-${month}-01`, "yyyy-MM-dd", new Date());
